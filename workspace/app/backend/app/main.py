@@ -1,13 +1,10 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
 
 from app.core.config import settings
-from app.core.database import engine, Base
-
-# Import all models so Alembic / create_all knows about them
 import app.models  # noqa: F401
-
 from app.routers import agents, sessions, messages, ws
 
 
@@ -19,7 +16,6 @@ def create_app() -> FastAPI:
         redoc_url="/redoc",
     )
 
-    # ── CORS ──────────────────────────────────────────────────────────────────
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.CORS_ORIGINS,
@@ -28,7 +24,20 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    # ── Global error handler ──────────────────────────────────────────────────
+    @app.exception_handler(HTTPException)
+    async def custom_http_exception_handler(request: Request, exc: HTTPException):
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"code": exc.status_code, "message": str(exc.detail), "detail": None},
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_exception_handler(request: Request, exc: RequestValidationError):
+        return JSONResponse(
+            status_code=422,
+            content={"code": 422, "message": "Validation error", "detail": exc.errors()},
+        )
+
     @app.exception_handler(Exception)
     async def global_exception_handler(request: Request, exc: Exception):
         return JSONResponse(
@@ -36,23 +45,11 @@ def create_app() -> FastAPI:
             content={"code": 500, "message": "Internal server error", "detail": str(exc)},
         )
 
-    from fastapi.exception_handlers import http_exception_handler as _default_http_handler
-    from fastapi import HTTPException
-
-    @app.exception_handler(HTTPException)
-    async def custom_http_exception_handler(request: Request, exc: HTTPException):
-        return JSONResponse(
-            status_code=exc.status_code,
-            content={"code": exc.status_code, "message": exc.detail, "detail": None},
-        )
-
-    # ── Routes ────────────────────────────────────────────────────────────────
     app.include_router(agents.router)
     app.include_router(sessions.router)
     app.include_router(messages.router)
     app.include_router(ws.router)
 
-    # ── Healthcheck ───────────────────────────────────────────────────────────
     @app.get("/health", tags=["health"])
     def health():
         return {"status": "ok", "version": settings.APP_VERSION}

@@ -41,6 +41,24 @@
           </el-select>
         </el-form-item>
 
+        <el-divider content-position="left">API 配置</el-divider>
+
+        <el-form-item label="API Base URL" prop="api_base_url">
+          <el-input
+            v-model="form.api_base_url"
+            placeholder="https://api.openai.com/v1（留空使用默认）"
+          />
+        </el-form-item>
+
+        <el-form-item label="API Key" prop="api_key">
+          <el-input
+            v-model="form.api_key"
+            type="password"
+            show-password
+            placeholder="sk-..."
+          />
+        </el-form-item>
+
         <el-form-item>
           <el-button type="primary" @click="handleSave">保存</el-button>
           <el-button v-if="!isNew" type="danger" @click="handleDelete">删除</el-button>
@@ -106,7 +124,9 @@ const form = ref({
   description: '',
   system_prompt: '',
   workspace: '',
-  model: 'gpt-4o'
+  model: 'gpt-4o',
+  api_base_url: '',
+  api_key: ''
 })
 
 const rules: FormRules = {
@@ -124,7 +144,9 @@ onMounted(async () => {
         description: agent.description,
         system_prompt: agent.system_prompt,
         workspace: agent.workspace,
-        model: agent.model
+        model: agent.model,
+        api_base_url: agent.api_base_url || '',
+        api_key: agent.api_key || ''
       }
     }
     // 加载会话列表

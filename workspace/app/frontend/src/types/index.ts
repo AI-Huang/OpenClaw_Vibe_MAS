@@ -9,6 +9,8 @@ export interface Agent {
   system_prompt: string
   workspace: string
   model: string
+  api_base_url: string | null
+  api_key: string | null
   status: AgentStatus
   created_at: string
   updated_at: string

@@ -10,6 +10,8 @@ class AgentBase(BaseModel):
     system_prompt: Optional[str] = None
     workspace: Optional[str] = None
     model: str = Field(default="gpt-4", max_length=100)
+    api_base_url: Optional[str] = None
+    api_key: Optional[str] = None
 
 
 class AgentCreate(AgentBase):
@@ -22,6 +24,8 @@ class AgentUpdate(BaseModel):
     system_prompt: Optional[str] = None
     workspace: Optional[str] = None
     model: Optional[str] = Field(None, max_length=100)
+    api_base_url: Optional[str] = None
+    api_key: Optional[str] = None
     status: Optional[AgentStatus] = None
 
 

@@ -21,6 +21,8 @@ class Agent(Base):
     system_prompt = Column(Text, nullable=True)
     workspace = Column(String(512), nullable=True)
     model = Column(String(100), nullable=False, default="gpt-4")
+    api_base_url = Column(String(512), nullable=True)
+    api_key = Column(String(512), nullable=True)
     status = Column(Enum(AgentStatus), nullable=False, default=AgentStatus.idle)
     created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(
