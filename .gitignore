@@ -1,0 +1,20 @@
+# Node / Python artifacts
+workspace/app/frontend/node_modules/
+workspace/app/frontend/dist/
+workspace/app/backend/.venv/
+workspace/app/backend/__pycache__/
+workspace/app/backend/app/**/__pycache__/
+workspace/app/backend/alembic/**/__pycache__/
+workspace/app/backend/tests/__pycache__/
+workspace/app/backend/mas.db
+build/
+
+# General
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+!.env.example
